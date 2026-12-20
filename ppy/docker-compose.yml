@@ -1,0 +1,39 @@
+services:
+  ppy:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: npx tsx chain/src/index.ts --mode mldsa --port 8545 --chain-id 323820 --host 0.0.0.0 --block-ms 2000
+    ports:
+      - "8545:8545"
+  bsc:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: npx tsx chain/src/index.ts --mode secp --port 8546 --chain-id 97 --host 0.0.0.0 --block-ms 2000
+    ports:
+      - "8546:8546"
+  relayer:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ./:/app
+    depends_on:
+      - ppy
+      - bsc
+    command: sh -c "npx tsx scripts/deploy.ts && npx tsx relayer/src/index.ts"
+    environment:
+      PPY_RPC: http://ppy:8545
+      BSC_RPC: http://bsc:8546
+  web:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ./:/app
+    depends_on:
+      - relayer
+    command: npx vite --config apps/web/vite.config.ts --host 0.0.0.0 --port 5173
+    ports:
+      - "5173:5173"

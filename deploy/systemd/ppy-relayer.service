@@ -1,0 +1,15 @@
+[Unit]
+Description=PPY bridge relayer
+After=ppy-chain.service ppy-bsc.service
+Requires=ppy-chain.service ppy-bsc.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ppy
+ExecStart=/usr/local/bin/node /opt/ppy/node_modules/tsx/dist/cli.mjs relayer/src/index.ts --file deployments/local.json
+Restart=on-failure
+RestartSec=3
+MemoryMax=360M
+
+[Install]
+WantedBy=multi-user.target

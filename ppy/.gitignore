@@ -1,0 +1,7 @@
+node_modules/
+.dev/
+dist/
+apps/web/public/deployments.json
+deployments/
+*.log
+.DS_Store

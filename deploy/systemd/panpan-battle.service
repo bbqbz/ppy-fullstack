@@ -1,0 +1,22 @@
+[Unit]
+Description=Panpan sheep battle realtime service
+After=network.target ppy-chain.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/panpan/server
+Environment=PORT=8787
+Environment=HOST=127.0.0.1
+Environment=DATA_DIR=/var/lib/panpan-battle
+Environment=CLAIMS_FILE=/var/lib/panpan-battle/claims.json
+Environment=PPY_RPC_URL=http://127.0.0.1:8545
+Environment=PPY_CLAIM_CAP=861000000
+Environment=PPY_TOTAL_DISPLAY=8.61亿枚
+EnvironmentFile=-/etc/ppy-credit.env
+ExecStart=/usr/bin/python3 /var/www/panpan/server/battle-server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

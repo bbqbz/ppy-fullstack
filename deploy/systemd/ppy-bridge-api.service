@@ -1,0 +1,14 @@
+[Unit]
+Description=PPY bridge helper API (localhost)
+After=ppy-chain.service ppy-bsc.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ppy
+ExecStart=/usr/local/bin/node /opt/ppy/bridge-api/bridge-api.mjs
+Restart=on-failure
+RestartSec=3
+MemoryMax=150M
+
+[Install]
+WantedBy=multi-user.target

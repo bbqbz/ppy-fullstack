@@ -1,0 +1,12 @@
+{
+  "0x8a791620dd6260079bf849dc5567adc3f2fdc318": {
+    "address": "0xe2812ED889f58694DA6A7a8C405Db0485442C4E9",
+    "deployTx": "0x60899d517e6280212f08e320891501542557cfd0fddf8bdb458c0ba93cb17d05",
+    "source": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+    "name": "Bridged 测试跨链代币",
+    "symbol": "bTBRG",
+    "decimals": 18,
+    "sourceName": "测试跨链代币",
+    "sourceSymbol": "TBRG"
+  }
+}

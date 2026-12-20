@@ -1,0 +1,14 @@
+{
+  "ppyRpc": "/ppy-rpc",
+  "bscRpc": "/bsc-rpc",
+  "ppyChainId": 323820,
+  "bscChainId": 97,
+  "ppySymbol": "PPY",
+  "bscSymbol": "BNB",
+  "wrappedSymbol": "bBNB",
+  "lock": "0x2E983A1Ba5e8b38AAAeC4B440B9dDcFBf72E15d1",
+  "bbnb": "0xbCE8703082cd944BE646bfd882CF11c2909643C6",
+  "factory": "0xF7d981b141C0328AD200f012ceDa41e28AA1e4E1",
+  "graduateAt": "20000000000000000000",
+  "sampleToken": "0x0c63BF6B9371914B6F1D33DA35a4150F89D321C2"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "ppy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PPY: a local post-quantum EVM devnet with a block explorer, a BSC bridge, and a meme launchpad.",
+  "scripts": {
+    "ppy": "tsx chain/src/index.ts --mode mldsa --port 8545 --chain-id 323820",
+    "bsc": "tsx chain/src/index.ts --mode secp --port 8546 --chain-id 97",
+    "deploy": "tsx scripts/deploy.ts",
+    "relayer": "tsx relayer/src/index.ts",
+    "web": "vite --config apps/web/vite.config.ts --host 127.0.0.1 --port 5173",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "up": "bash scripts/up.sh",
+    "screenshot": "tsx scripts/screenshot.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@binance/w3w-ethereum-provider": "^1.1.13",
+    "@ethereumjs/common": "^4.4.0",
+    "@ethereumjs/evm": "^3.1.0",
+    "@ethereumjs/rlp": "^5.0.2",
+    "@ethereumjs/statemanager": "^2.1.0",
+    "@ethereumjs/util": "^9.1.0",
+    "@ethereumjs/vm": "^8.1.0",
+    "@metamask/sdk": "^0.34.0",
+    "@noble/hashes": "^1.8.0",
+    "@noble/post-quantum": "^0.4.1",
+    "@okxconnect/universal-provider": "^1.9.1",
+    "buffer": "^6.0.3",
+    "ethers": "^6.15.0",
+    "lightweight-charts": "^5.4.0",
+    "qrcode": "^1.5.4",
+    "solc": "^0.8.28"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "playwright-core": "^1.66.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

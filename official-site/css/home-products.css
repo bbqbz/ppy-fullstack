@@ -1,0 +1,77 @@
+/* 首页跳转导航：与跨链桥、发射台、区块浏览器的产品胶囊导航统一。只在首页引入，不影响短视频页。 */
+.site-header .header-inner {
+  width: min(1200px, 100%);
+}
+.nav.nav-products {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(6, 16, 28, 0.92), rgba(3, 7, 14, 0.92));
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12), inset 0 0 18px rgba(0, 240, 255, 0.04);
+}
+.nav.nav-products a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  background: rgba(0, 240, 255, 0.05);
+  color: #b8e9f5 !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transform: none;
+  transition: 0.2s;
+}
+.nav.nav-products a svg { width: 16px; height: 16px; flex: none; }
+.nav.nav-products a:hover {
+  color: #00f0ff !important;
+  border-color: rgba(0, 240, 255, 0.7);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35) !important;
+  transform: translateY(-1px);
+}
+.nav.nav-products a.is-active,
+.nav.nav-products a[aria-current] {
+  color: #041018 !important;
+  border-color: transparent;
+  background: linear-gradient(90deg, #00f0ff, #39ff14);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.4) !important;
+  transform: none;
+}
+@media (max-width: 900px) {
+  .site-header .header-inner { justify-content: center; }
+  .nav.nav-products { width: 100%; }
+}
+@media (max-width: 640px) {
+  .site-header .header-inner { padding-bottom: 8px; }
+  .nav.nav-products {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 14px;
+    justify-content: stretch;
+  }
+  .nav.nav-products a {
+    justify-content: center;
+    padding: 8px 4px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .nav.nav-products a svg { width: 14px; height: 14px; }
+}
+@media (max-width: 360px) {
+  .nav.nav-products a { font-size: 12px; }
+  .nav.nav-products a svg { display: none; }
+}

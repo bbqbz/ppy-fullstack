@@ -1,0 +1,106 @@
+/* 短视频页导航：与首页、跨链桥等页面统一的霓虹胶囊，并尽量压缩占用高度。仅短视频页引入。 */
+.video-page {
+  --header: 52px;
+}
+.video-page .video-header .header-inner {
+  min-height: 0;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  gap: 4px 12px;
+}
+.video-page .brand {
+  min-height: 0;
+  gap: 8px;
+}
+.video-page .brand img {
+  width: 34px;
+  height: 34px;
+}
+.nav.video-products {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(6, 16, 28, 0.92), rgba(3, 7, 14, 0.92));
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.12), inset 0 0 14px rgba(0, 240, 255, 0.04);
+}
+.nav.video-products a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  background: rgba(0, 240, 255, 0.05);
+  color: #b8e9f5 !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transform: none;
+  transition: 0.2s;
+}
+.nav.video-products a svg { width: 14px; height: 14px; flex: none; }
+.nav.video-products a:hover {
+  color: #00f0ff !important;
+  border-color: rgba(0, 240, 255, 0.7);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.35) !important;
+  transform: none;
+}
+.nav.video-products a[aria-current] {
+  color: #041018 !important;
+  border-color: transparent;
+  background: linear-gradient(90deg, #00f0ff, #39ff14);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4) !important;
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .video-page {
+    --header: 80px;
+  }
+  .video-page .video-header .header-inner {
+    flex-wrap: wrap;
+    padding: 4px 8px 5px;
+    gap: 4px 8px;
+  }
+  .video-page .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .video-page .brand { font-size: 1rem; }
+  .video-page .go-upload {
+    min-height: 28px;
+    padding: 2px 10px;
+    font-size: 0.84rem;
+  }
+  .nav.video-products {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 0.82fr 0.98fr 0.98fr 1.34fr 0.98fr 0.98fr;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 12px;
+  }
+  .nav.video-products a {
+    justify-content: center;
+    min-height: 28px;
+    padding: 4px 1px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .nav.video-products a svg { width: 12px; height: 12px; }
+}
+@media (max-width: 400px) {
+  .nav.video-products a svg { display: none; }
+}
+@media (max-width: 340px) {
+  .nav.video-products a { font-size: 11px; }
+}

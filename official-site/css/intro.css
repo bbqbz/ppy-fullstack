@@ -1,0 +1,101 @@
+/* 项目介绍文档页：沿用官网赛博朋克风格（深色、霓虹、圆角卡片）。 */
+.intro-page { background: #05070d; }
+.intro-main {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 28px 18px 48px;
+  display: grid;
+  gap: 18px;
+}
+.intro-hero { text-align: center; padding: 18px 6px 6px; }
+.intro-hero h1 {
+  margin: 6px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(30px, 5vw, 46px);
+  letter-spacing: 4px;
+  color: #e8f7ff;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.55), 0 0 30px rgba(255, 43, 214, 0.25);
+}
+.intro-lead { margin: 0 auto 18px; max-width: 720px; color: #b8cfe0; line-height: 1.8; }
+.intro-toc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.intro-toc a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 43, 214, 0.4);
+  background: rgba(255, 43, 214, 0.06);
+  color: #f3c8ec;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s;
+}
+.intro-toc a:hover { color: #fff; border-color: #ff2bd6; box-shadow: 0 0 12px rgba(255, 43, 214, 0.35); }
+.intro-card {
+  scroll-margin-top: 120px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  background: linear-gradient(180deg, rgba(8, 18, 36, 0.92), rgba(4, 9, 20, 0.95));
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.1), inset 0 0 18px rgba(0, 240, 255, 0.03);
+  color: #cfe3f0;
+  line-height: 1.85;
+}
+.intro-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: #e8f7ff;
+}
+.intro-no {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #041018;
+  background: linear-gradient(90deg, #00f0ff, #39ff14);
+}
+.intro-card h3 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+  color: #00f0ff;
+}
+.intro-card p { margin: 6px 0; }
+.intro-card ul, .intro-card ol { margin: 6px 0; padding-left: 22px; }
+.intro-card li { margin: 4px 0; }
+.intro-card b { color: #b8fbff; }
+.intro-card a { color: #00f0ff; text-decoration: underline; text-underline-offset: 3px; }
+.intro-steps li::marker { color: #39ff14; font-weight: 700; }
+.intro-tip {
+  margin-top: 12px !important;
+  padding: 10px 14px;
+  border-left: 3px solid #ff2bd6;
+  border-radius: 8px;
+  background: rgba(255, 43, 214, 0.06);
+  color: #e3cfe0;
+  font-size: 14px;
+}
+.intro-net {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(6, 14, 30, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.14);
+}
+.intro-net-title { margin: 0 0 6px !important; color: #00f0ff; font-weight: 600; }
+.intro-net dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+.intro-net dl div { display: flex; gap: 10px; }
+.intro-net dt { color: #8ba3b8; min-width: 64px; }
+.intro-net dd { margin: 0; color: #e8f7ff; word-break: break-all; }
+@media (max-width: 640px) {
+  .intro-main { padding: 18px 12px 36px; gap: 14px; }
+  .intro-card { padding: 16px 16px; border-radius: 14px; scroll-margin-top: 170px; }
+  .intro-card h2 { font-size: 19px; }
+  .intro-net dl { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=PPY devnet
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ppy
+Environment=NODE_ENV=production
+EnvironmentFile=-/etc/ppy-credit.env
+ExecStart=/usr/local/bin/node /opt/ppy/node_modules/tsx/dist/cli.mjs chain/src/index.ts --mode mldsa --port 8545 --chain-id 323820 --block-ms 2000 --genesis-time 1797428449
+Restart=on-failure
+RestartSec=3
+MemoryMax=280M
+
+[Install]
+WantedBy=multi-user.target
