@@ -1,6 +1,6 @@
 // QR wallet connection for browsers without a wallet extension.
 //
-// Flow: "连接钱包" with no extension opens a dialog where the user picks 币安 / OKX / MetaMask,
+// Flow: "连接钱包" with no extension opens a dialog where the user picks OKX / MetaMask,
 // then shows a QR code that the chosen wallet app can scan to connect.
 //
 //  - MetaMask: MetaMask SDK channel (https://metamask.app.link/connect?...), MetaMask's own server.
@@ -206,7 +206,6 @@ function isMobile() {
 let dialogOpen = false
 
 const WALLETS: Array<{ kind: WalletKind; zh: string; en: string; logo: string }> = [
-  { kind: "binance", zh: "币安", en: "Binance", logo: "wallet-logos/binance.svg" },
   { kind: "okx", zh: "OKX", en: "OKX", logo: "wallet-logos/okx.png" },
   { kind: "metamask", zh: "MetaMask", en: "MetaMask", logo: "wallet-logos/metamask.svg" },
 ]
@@ -292,7 +291,7 @@ export function connectWithQr(zh: boolean): Promise<string[]> {
       choose.hidden = true
       scan.hidden = false
       const info = WALLETS.find((w) => w.kind === kind)!
-      const appName = kind === "binance" ? t("币安 App（Web3 钱包）", "Binance App (Web3 Wallet)") : kind === "okx" ? t("OKX App（Web3 钱包）", "OKX App (Web3 Wallet)") : t("MetaMask App", "MetaMask app")
+      const appName = kind === "binance" ? t("OKX App（Web3 钱包）", "OKX App (Web3 Wallet)") : kind === "okx" ? t("OKX App（Web3 钱包）", "OKX App (Web3 Wallet)") : t("MetaMask App", "MetaMask app")
       const scanLogo = overlay.querySelector(".ppy-qr-scan-logo") as HTMLImageElement
       scanLogo.src = import.meta.env.BASE_URL + info.logo
       scanLogo.alt = `${info.en} logo`

@@ -217,10 +217,10 @@ async function tokenInfo(ca) {
     const code = (await res.json()).result
     if (code && code !== "0x") {
       const meta = await readTokenMeta(PUBLIC_BSC_RPC, addr)
-      if (meta) return { ca: addr, found: true, source: "bsc-mainnet", bridgeable: false, ...meta, mapped: null, note: "这是币安智能链主网上的代币。当前跨链桥的源链是本服务器的 BSC 开发网，开发网上没有这个合约，因此只能显示信息，不能把主网代币跨到 PPY。" }
+      if (meta) return { ca: addr, found: true, source: "bsc-mainnet", bridgeable: false, ...meta, mapped: null, note: "这是 X Layer 主网上的代币。当前跨链桥的源链是本服务器的 X Layer 开发网，开发网上没有这个合约，因此只能显示信息，不能把主网代币跨到 PPY。" }
     }
   } catch { /* public RPC unavailable */ }
-  return { ca: addr, found: false, source: null, bridgeable: false, note: "不是可用的代币合约：BSC 开发网上没有这个合约，公开 BSC 上也没有读到 ERC-20 信息。" }
+  return { ca: addr, found: false, source: null, bridgeable: false, note: "不是可用的代币合约：X Layer 开发网上没有这个合约，公开的 X Layer 主网上也没有读到 ERC-20 信息。" }
 }
 
 async function ppyDeploy(data) {
@@ -251,7 +251,7 @@ async function doTokenLock(c) {
   if (!erc20Deploy) throw new HttpError(503, "ERC-20 跨链尚未配置")
   const token = c.token
   const meta = await readTokenMeta(BSC_RPC, token)
-  if (!meta) throw new HttpError(400, "该合约不在 BSC 开发网上，无法跨链")
+  if (!meta) throw new HttpError(400, "该合约不在 X Layer 开发网上，无法跨链")
   const amount = BigInt(c.amountUnits)
   const wallet = c.wallet.toLowerCase()
   const whole = Number(ethers.formatUnits(amount, meta.decimals))
@@ -351,7 +351,7 @@ function parseAmount(v) {
 
 function buildMessage(c) {
   if (c.direction === "token") {
-    return ["PPY 跨链桥：跨入 PPY（ERC-20）", "", "钱包地址: " + c.wallet, "PPY 抗量子接收地址: " + c.ppyRecipient, "代币合约: " + c.token, "金额: " + c.amount + " " + c.symbol + "（BSC 开发网演示币）", "方向: BSC 开发网 -> PPY", "随机数: " + c.nonce, "时间: " + c.issuedAt, "", "签名只用于本次跨链请求，不会转移你钱包里的资产。"].join(String.fromCharCode(10))
+    return ["PPY 跨链桥：跨入 PPY（ERC-20）", "", "钱包地址: " + c.wallet, "PPY 抗量子接收地址: " + c.ppyRecipient, "代币合约: " + c.token, "金额: " + c.amount + " " + c.symbol + "（X Layer 开发网演示币）", "方向: X Layer 开发网 -> PPY", "随机数: " + c.nonce, "时间: " + c.issuedAt, "", "签名只用于本次跨链请求，不会转移你钱包里的资产。"].join(String.fromCharCode(10))
   }
   if (c.direction === "launch") {
     return ["PPY 发射台：为抗量子地址领取 PPY 手续费", "", "钱包地址: " + c.wallet, "PPY 抗量子地址: " + c.ppyRecipient, "方向: launch-gas", "随机数: " + c.nonce, "时间: " + c.issuedAt, "", "签名只用于本次领取手续费请求，不会转移你钱包里的资产。"].join("\n")
@@ -377,8 +377,8 @@ function buildMessage(c) {
   }
   const head = c.direction === "in" ? "PPY 跨链桥：跨入 PPY" : "PPY 跨链桥：领取 PPY 手续费"
   const lines = [head, "", `钱包地址: ${c.wallet}`, `PPY 抗量子接收地址: ${c.ppyRecipient}`]
-  if (c.direction === "in") lines.push(`金额: ${c.amount} BNB（BSC 开发网演示币）`)
-  lines.push(`方向: ${c.direction === "in" ? "BSC 开发网 -> PPY" : "gas"}`, `随机数: ${c.nonce}`, `时间: ${c.issuedAt}`, "", "签名只用于本次跨链请求，不会转移你钱包里的资产。")
+  if (c.direction === "in") lines.push(`金额: ${c.amount} OKB（X Layer 开发网演示币）`)
+  lines.push(`方向: ${c.direction === "in" ? "X Layer 开发网 -> PPY" : "gas"}`, `随机数: ${c.nonce}`, `时间: ${c.issuedAt}`, "", "签名只用于本次跨链请求，不会转移你钱包里的资产。")
   return lines.join("\n")
 }
 
@@ -424,8 +424,8 @@ async function doLock(c) {
   const amount = BigInt(c.amountWei)
   const pending = state.orders.filter((o) => o.wallet === wallet && o.status === "pending").length
   if (pending >= MAX_PENDING_PER_WALLET) throw new HttpError(429, "还有未完成的跨链，请稍后再试")
-  if (amount > MAX_PER_TX) throw new HttpError(400, "单笔最多 1 BNB")
-  if (walletTotal(wallet) + amount > MAX_PER_WALLET) throw new HttpError(400, `每个钱包累计最多跨入 ${ethers.formatEther(MAX_PER_WALLET)} BNB，已用 ${ethers.formatEther(walletTotal(wallet))} BNB`)
+  if (amount > MAX_PER_TX) throw new HttpError(400, "单笔最多 1 OKB")
+  if (walletTotal(wallet) + amount > MAX_PER_WALLET) throw new HttpError(400, `每个钱包累计最多跨入 ${ethers.formatEther(MAX_PER_WALLET)} OKB，已用 ${ethers.formatEther(walletTotal(wallet))} OKB`)
   if (BigInt(state.total) + amount > MAX_GLOBAL) throw new HttpError(503, "演示额度已用完")
   const locker = await devAddress(BSC_RPC, BSC_LOCKER)
   const data = lockIface.encodeFunctionData("lock", [c.ppyRecipient])
@@ -641,7 +641,7 @@ const server = http.createServer(async (req, res) => {
       if (direction === "token") {
         if (!isAddr(body.token)) throw new HttpError(400, "合约地址格式不正确")
         const meta = await readTokenMeta(BSC_RPC, checksum(body.token))
-        if (!meta) throw new HttpError(400, "该合约不在 BSC 开发网上，无法跨链")
+        if (!meta) throw new HttpError(400, "该合约不在 X Layer 开发网上，无法跨链")
         const text = String(body.amount ?? "")
         if (!new RegExp("^\\d+(\\.\\d{1," + Math.max(meta.decimals, 1) + "})?$").test(text)) throw new HttpError(400, "金额格式不正确")
         const units = ethers.parseUnits(text, meta.decimals)
@@ -663,7 +663,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (direction === "in") {
         const wei = parseAmount(String(body.amount ?? ""))
-        if (wei > MAX_PER_TX) throw new HttpError(400, "单笔最多 1 BNB")
+        if (wei > MAX_PER_TX) throw new HttpError(400, "单笔最多 1 OKB")
         c.amount = ethers.formatEther(wei)
         c.amountWei = wei.toString()
       }

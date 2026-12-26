@@ -26,7 +26,7 @@ if (claimsFile && mode === "mldsa") {
 }
 const server = await startServer(chain, { port, host })
 console.log(`${chain.name}  http://${host}:${server.port}  chainId=${chain.chainId}  ${chain.symbol}`)
-console.log(`signature=${chain.mode === "mldsa" ? "ML-DSA-87" : "secp256k1"}  consensus=dev-seal`)
+console.log(`signature=${chain.mode === "mldsa" ? "secp256k1 + ML-DSA-65/SLH-DSA precompiles" : "secp256k1"}  consensus=dev-seal`)
 for (const dev of chain.devs) console.log(`  ${dev.name.padEnd(10)} ${dev.address}`)
 console.log("开发账户密钥可通过 ppy_devAccounts 读取，仅限本地开发网。")
 

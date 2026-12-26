@@ -1,5 +1,5 @@
 import fs from "node:fs"
-import { MldsaWallet } from "../../chain/src/keys.ts"
+import { PPY_DEV_KEYS } from "../../chain/src/keys.ts"
 import { relayOnce } from "./relay.ts"
 
 const file = process.argv.includes("--file")
@@ -22,7 +22,7 @@ const bscKey = accounts.result.accounts.find((account) => account.name === "rela
 if (!bscKey) throw new Error("BSC relayer key missing")
 
 const seen = new Set<string>()
-const ppy = MldsaWallet.dev("relayer")
+const ppyKey = PPY_DEV_KEYS.relayer
 
 async function tick() {
   const result = await relayOnce({
@@ -31,7 +31,7 @@ async function tick() {
     lock: deployment.lock,
     bbnb: deployment.bbnb,
     bscKey,
-    ppy,
+    ppyKey,
     seen,
   })
   if (result.minted || result.released) {

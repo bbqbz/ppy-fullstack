@@ -1,13 +1,15 @@
 import { ethers } from "ethers"
 import { DEFAULT_MAX_FEE, DEFAULT_TIP } from "../chain/src/constants.ts"
-import { MldsaWallet } from "../chain/src/keys.ts"
+import { signSecpTx, type UnsignedTx } from "../chain/src/keys.ts"
+import { hexToBytes } from "../chain/src/bytes.ts"
 
 export async function sendPpy(
   rpc: string,
-  wallet: MldsaWallet,
+  privateKey: string,
   tx: { to?: string | null; data?: string; value?: bigint },
 ): Promise<ethers.TransactionReceipt> {
   const provider = new ethers.JsonRpcProvider(rpc)
+  const wallet = new ethers.Wallet(privateKey)
   const nonce = await provider.getTransactionCount(wallet.address)
   const gas = await provider.estimateGas({
     from: wallet.address,
@@ -15,7 +17,7 @@ export async function sendPpy(
     data: tx.data ?? "0x",
     value: tx.value ?? 0n,
   })
-  const raw = wallet.signTx({
+  const fields: UnsignedTx = {
     chainId: (await provider.getNetwork()).chainId,
     nonce: BigInt(nonce),
     maxPriorityFeePerGas: DEFAULT_TIP,
@@ -23,8 +25,9 @@ export async function sendPpy(
     gasLimit: gas + 100_000n,
     to: tx.to ?? null,
     value: tx.value ?? 0n,
-    data: ethers.getBytes(tx.data ?? "0x"),
-  })
+    data: hexToBytes(tx.data ?? "0x"),
+  }
+  const raw = await signSecpTx(privateKey, fields)
   const hash = await provider.send("eth_sendRawTransaction", [raw])
   const receipt = await provider.waitForTransaction(hash)
   if (!receipt || receipt.status !== 1) throw new Error("PPY transaction failed")

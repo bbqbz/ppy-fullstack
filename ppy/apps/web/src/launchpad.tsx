@@ -215,7 +215,7 @@ export function Launchpad(props: { lang: Lang; deployment: Deployment; wallet: W
       setImportError("")
       setImportOpen(false)
       setSaveOpen(false)
-      setImportNote("已导入，恢复出的 PPY 抗量子地址：" + restored.address)
+      setImportNote("已导入，恢复出的 PPY 抗量子地址地址：" + restored.address)
     } catch (reason) {
       setImportError(friendlyError(reason, zh))
     }
@@ -453,7 +453,7 @@ export function Launchpad(props: { lang: Lang; deployment: Deployment; wallet: W
           <div className="br-modal">
             {saveOpen && (
               <>
-                <h2>{pqNew && !pqSavedFlag ? "已生成你的抗量子钱包" : "你的抗量子钱包私钥"}</h2>
+                <h2>{pqNew && !pqSavedFlag ? "已生成你的抗量子地址" : "你的抗量子地址私钥"}</h2>
                 <p className="br-modal-warn">请立即保存下面的抗量子私钥！发币和买卖由这个抗量子地址在浏览器里签名。私钥只保存在当前浏览器里，换浏览器、换设备或清除浏览器数据后，没有这把私钥就无法使用这个抗量子地址里的资产。请复制后离线妥善保存，不要发给任何人。</p>
                 <div className="br-modal-label">抗量子私钥（0x 加 96 位十六进制）</div>
                 <div className="br-modal-key" data-testid="pq-key">{pq.seed}</div>
@@ -708,11 +708,11 @@ function PqKeyCard(props: { gate: PqGate; zh: boolean; connect: () => Promise<vo
       <div className="lp-pq-card-info">
         <div className="lp-pq-card-title">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1 6h2v5h-2zm0 6h2v2h-2z" fill="currentColor" /></svg>
-          <b>{zh ? "抗量子钱包私钥" : "Post-quantum key"}</b>
+          <b>{zh ? "抗量子地址私钥" : "Post-quantum key"}</b>
         </div>
         <p className="lp-pq-card-sub">
           {connected
-            ? <>{zh ? "抗量子地址 " : "PQ address "}<a href={"/explorer/address/" + gate.pq!.address} target="_blank" rel="noreferrer">{short(gate.pq!.address)}</a> · {gate.saved ? (zh ? "已确认保存" : "saved") : (zh ? "尚未确认保存，请查看并保存" : "not saved yet")}</>
+            ? <>{zh ? "抗量子地址 " : "PQ smart account "}<a href={"/explorer/address/" + gate.pq!.address} target="_blank" rel="noreferrer">{short(gate.pq!.address)}</a> · {gate.saved ? (zh ? "已确认保存" : "saved") : (zh ? "尚未确认保存，请查看并保存" : "not saved yet")}</>
             : (zh ? "查看或导入你的抗量子私钥，需要先连接右上角钱包。" : "Connect the wallet at the top right to view or import your key.")}
         </p>
         {needWallet && !connected && <p className="lp-pq-card-hint" role="status">{zh ? "请先连接钱包，连接成功后会自动打开。" : "Connect your wallet first."}</p>}

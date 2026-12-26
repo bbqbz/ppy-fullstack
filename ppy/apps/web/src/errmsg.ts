@@ -34,7 +34,7 @@ export function friendlyError(reason: unknown, zh: boolean, context: "launch" | 
     return zh
       ? (context === "bridge"
         ? "余额不足：抗量子地址或付款地址的余额不够支付这笔交易的金额和手续费。"
-        : "余额不足：你的抗量子地址上的 PPY 不够支付这笔交易的手续费。请稍后重试；如果手续费补贴次数已用完，请向该抗量子地址转入少量 PPY。")
+        : "余额不足：你的抗量子地址上的 PPY 不够。请稍后重试；如果手续费补贴次数已用完，请向该抗量子地址转入少量 PPY。")
       : "Insufficient balance to pay for this transaction and its fee."
   }
   // Messages written by our own pages or returned by our API: keep them when they match the language.

@@ -3,6 +3,7 @@ import { MldsaWallet } from "../../../chain/src/keys.ts"
 
 // Shared browser-only post-quantum account, keyed by the connected injected wallet.
 // Same localStorage keys as the bridge, so bridge and launchpad use one account per wallet.
+// Live node still verifies ML-DSA-87 account transactions.
 export type PqAccount = { address: string; seed: string; created: boolean }
 
 export const PQ_SEED_RE = /^0x[0-9a-fA-F]{96}$/

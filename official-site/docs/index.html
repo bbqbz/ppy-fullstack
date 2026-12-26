@@ -68,14 +68,14 @@
       <article class="doc" id="overview" data-doc="overview">
         <p class="doc-crumb">技术文档 <span>/</span> 开始</p>
         <h1>整体玩法</h1>
-        <p class="doc-lead">盘盘羊围绕一条使用 ML-DSA-87 抗量子签名的 PPY 公链，把官网小游戏、空投积分、短视频、跨链桥、发射台和区块浏览器连在一起。本章给出整体流程，后面各章给出网络、账户、合约和接口层面的细节。</p>
+        <p class="doc-lead">盘盘羊围绕一条使用 ML-DSA-87 抗量子签名的 PPY 公链，把官网小游戏、空投积分、短视频、跨链桥、发射台和区块浏览器连在一起。本章给出整体流程，后面各章给出网络、账户、合约和接口层面的细节。链上已准备对齐 X Layer 的 ML-DSA-65 / SLH-DSA 预编译与智能账户方案，但当前对外运行中的节点仍使用原来的 ML-DSA-87 账户交易签名。</p>
         <h2 id="overview-flow">流程</h2>
         <ol>
           <li><b>玩游戏、做任务、攒积分。</b>在<a href="/#game">首页小游戏</a>绑定钱包、邀请好友对战，或完成<a href="/#tasks">空投任务</a>，积分记入绑定的钱包地址。</li>
           <li><b>上传短视频、点赞冲榜。</b>在<a href="/video/">短视频</a>页上传社区视频，按点赞数排行。</li>
           <li><b>领取到 PPY 抗量子公链。</b>在首页点「领取到PPY抗量子公链」，服务器按 1 积分 = 1 PPY 把待领取积分发到绑定的钱包地址。</li>
-          <li><b>生成抗量子钱包。</b>在<a href="/bridge">跨链桥</a>或<a href="/launch">发射台</a>连接普通浏览器钱包后，浏览器为它生成一个 PPY 抗量子地址和对应私钥。PPY 链上的交易由这把抗量子私钥签名。</li>
-          <li><b>跨链与发币。</b>用跨链桥把 BSC 开发网上的演示资产跨到 PPY 抗量子地址；在发射台创建或买卖迷因代币。</li>
+          <li><b>生成抗量子钱包。</b>在<a href="/bridge">跨链桥</a>或<a href="/launch">发射台</a>连接普通浏览器钱包后，浏览器为它生成一个 PPY 抗量子地址和对应私钥。当前运行中的 PPY 链上，交易由这把抗量子私钥（ML-DSA-87）签名。</li>
+          <li><b>跨链与发币。</b>用跨链桥把 X Layer 开发网上的演示资产跨到 PPY 抗量子地址；在发射台创建或买卖迷因代币。</li>
           <li><b>查询链上数据。</b>在<a href="/explorer">区块浏览器</a>查看 PPY 链上的区块、交易、地址和代币。</li>
         </ol>
         <h2 id="overview-parts">组成部分</h2>
@@ -84,7 +84,7 @@
           <tbody>
             <tr><td>官网</td><td><a href="/">ppy.pw/</a></td><td>小游戏、空投任务、积分领取</td></tr>
             <tr><td>短视频</td><td><a href="/video/">/video/</a></td><td>社区视频上传、观看、点赞、排行</td></tr>
-            <tr><td>跨链桥</td><td><a href="/bridge">/bridge</a></td><td>BSC 开发网与 PPY 之间的资产跨链</td></tr>
+            <tr><td>跨链桥</td><td><a href="/bridge">/bridge</a></td><td>X Layer 开发网与 PPY 之间的资产跨链</td></tr>
             <tr><td>发射台</td><td><a href="/launch">/launch</a></td><td>PPY 上的迷因代币创建与买卖</td></tr>
             <tr><td>区块浏览器</td><td><a href="/explorer">/explorer</a></td><td>PPY 链数据查询</td></tr>
             <tr><td>PPY 链 RPC</td><td><code>/ppy-rpc</code></td><td>PPY 链 JSON-RPC</td></tr>
@@ -92,7 +92,7 @@
             <tr><td>官网后端</td><td><code>/battle/</code></td><td>对战、积分、任务、领取、短视频</td></tr>
           </tbody>
         </table></div>
-        <div class="doc-note">说明：PPY 链和跨链桥的源链目前都是这台服务器上的开发网。跨链桥的源链是 BSC 开发网（链 ID 97），不是 BSC 主网。</div>
+        <div class="doc-note">说明：PPY 链和跨链桥的源链目前都是这台服务器上的开发网。跨链桥的源链是 X Layer 开发网（链 ID 97），不是 X Layer 主网。</div>
       </article>
 
       <article class="doc" id="network" data-doc="network" hidden>
@@ -105,13 +105,14 @@
             <tr><th>RPC URL</th><td><code>https://ppy.pw/ppy-rpc</code></td></tr>
             <tr><th>链 ID</th><td><code>323820</code>（十六进制 <code>0x4f0ec</code>）</td></tr>
             <tr><th>原生币符号</th><td>PPY，18 位小数</td></tr>
-            <tr><th>账户签名</th><td>ML-DSA-87（FIPS 204）</td></tr>
+            <tr><th>账户签名</th><td>ML-DSA-87（FIPS 204）——当前运行中的节点</td></tr>
+            <tr><th>预备方案</th><td>已准备 X Layer 式预编译 ML-DSA-65 / SLH-DSA-SHA2-128s + 智能账户（尚未在运行中的节点启用）</td></tr>
             <tr><th>出块方式</th><td>单节点开发网封装（<code>single-node dev seal</code>）</td></tr>
             <tr><th>基础费</th><td>1 Gwei；默认最高费用 2 Gwei（<code>eth_gasPrice</code> 返回 <code>0x77359400</code>）</td></tr>
             <tr><th>区块 Gas 上限</th><td>30,000,000</td></tr>
           </tbody>
         </table></div>
-        <h2 id="network-bsc">BSC 开发网（跨链桥源链）</h2>
+        <h2 id="network-bsc">X Layer 开发网（跨链桥源链）</h2>
         <div class="doc-table-wrap"><table>
           <tbody>
             <tr><th>RPC URL</th><td><code>https://ppy.pw/bsc-rpc</code></td></tr>
@@ -119,32 +120,33 @@
             <tr><th>签名</th><td>secp256k1，接受普通 type-2 交易</td></tr>
           </tbody>
         </table></div>
-        <div class="doc-warn">BSC 开发网运行在本服务器上，链上的 BNB 是演示币，不是币安智能链主网上的真实 BNB。当前跨链桥不支持 BSC 主网资产跨链。</div>
+        <div class="doc-warn">X Layer 开发网运行在本服务器上，链上的 OKB 是演示币，不是X Layer主网上的真实 OKB。当前跨链桥不支持 X Layer 主网资产跨链。</div>
         <h2 id="network-contracts">合约地址</h2>
         <p>以下地址来自线上 <code>/deployments.json</code>：</p>
         <div class="doc-table-wrap"><table>
           <thead><tr><th>合约</th><th>所在链</th><th>地址</th></tr></thead>
           <tbody>
-            <tr><td>BNB 锁仓合约 <code>BnbLock</code></td><td>BSC 开发网</td><td><code>0x2E983A1Ba5e8b38AAAeC4B440B9dDcFBf72E15d1</code></td></tr>
-            <tr><td>bBNB（Bridged BNB）</td><td>PPY</td><td><code>0xbCE8703082cd944BE646bfd882CF11c2909643C6</code></td></tr>
+            <tr><td>OKB 锁仓合约 <code>BnbLock</code></td><td>X Layer 开发网</td><td><code>0x2E983A1Ba5e8b38AAAeC4B440B9dDcFBf72E15d1</code></td></tr>
+            <tr><td>bOKB（Bridged OKB）</td><td>PPY</td><td><code>0xbCE8703082cd944BE646bfd882CF11c2909643C6</code></td></tr>
             <tr><td>发射台工厂 <code>LaunchFactory</code></td><td>PPY</td><td><code>0xF7d981b141C0328AD200f012ceDa41e28AA1e4E1</code></td></tr>
-            <tr><td>ERC-20 锁仓合约 <code>TokenLock</code></td><td>BSC 开发网</td><td><code>0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6</code></td></tr>
+            <tr><td>ERC-20 锁仓合约 <code>TokenLock</code></td><td>X Layer 开发网</td><td><code>0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6</code></td></tr>
           </tbody>
         </table></div>
         <h2 id="network-limits">抗量子范围</h2>
         <ul>
-          <li>PPY 账户的交易签名使用 ML-DSA-87，节点不接受 secp256k1 账户签名的 PPY 交易。</li>
+          <li>当前运行中的节点：PPY 账户交易签名使用 ML-DSA-87，节点不接受 secp256k1 账户签名的 PPY 交易。</li>
+          <li>磁盘上已准备 X Layer 式预编译与智能账户方案，启用需重启节点（会清空内存状态），因此尚未切换。</li>
           <li>出块是单节点开发网封装，没有验证人委员会，也没有点对点网络。</li>
           <li>合约字节码、存储和日志仍是经典 EVM。</li>
-          <li>跨链桥是 1-of-1 中继：中继在 PPY 上铸造 bBNB，在 BSC 开发网上释放 BNB，不是轻客户端或零知识证明方案。</li>
-          <li>BSC 开发网一侧仍使用 secp256k1。</li>
+          <li>跨链桥是 1-of-1 中继：中继在 PPY 上铸造 bOKB，在 X Layer 开发网上释放 OKB，不是轻客户端或零知识证明方案。</li>
+          <li>X Layer 开发网一侧仍使用 secp256k1。</li>
         </ul>
       </article>
 
       <article class="doc" id="wallet" data-doc="wallet" hidden>
         <p class="doc-crumb">技术文档 <span>/</span> 账户</p>
         <h1>抗量子钱包的生成</h1>
-        <p class="doc-lead">PPY 链只接受 ML-DSA-87 签名的交易。MetaMask 等普通浏览器钱包使用 secp256k1，不能直接签 PPY 交易，所以跨链桥和发射台会在浏览器里为已连接的普通钱包生成一个 PPY 抗量子钱包。</p>
+        <p class="doc-lead">当前运行中的 PPY 链只接受 ML-DSA-87 签名的交易。MetaMask 等普通浏览器钱包使用 secp256k1，不能直接签 PPY 交易，所以跨链桥和发射台会在浏览器里为已连接的普通钱包生成一个 PPY 抗量子钱包。</p>
         <h2 id="wallet-generate">生成方式</h2>
         <ol>
           <li>打开<a href="/bridge">跨链桥</a>或<a href="/launch">发射台</a>，点右上角「连接钱包」，连接普通浏览器钱包。</li>
@@ -153,8 +155,8 @@
           <li>同一个普通钱包对应同一个抗量子地址；跨链桥和发射台共用同一组存储项。</li>
         </ol>
         <h2 id="wallet-derive">从私钥到地址</h2>
-        <p>页面上显示和保存的「抗量子私钥」就是这 48 字节种子，格式为 <code>0x</code> 加 96 位十六进制字符。</p>
-        <pre><code>种子 seed        = 48 字节（0x + 96 位十六进制）
+        <p>页面上显示和保存的「抗量子私钥」就是这 32 字节种子，格式为 <code>0x</code> 加 96 位十六进制字符。</p>
+        <pre><code>种子 seed        = 32 字节（0x + 96 位十六进制）
 密钥生成种子     = SHA-256(seed)                     // 32 字节
 (公钥 pk, 私钥)  = ML-DSA-87 keygen(密钥生成种子)   // pk 2592 字节
 地址             = SHAKE256([0x01, 0x00, 0x00] || pk) 的前 20 字节</code></pre>
@@ -164,14 +166,14 @@
           <li>同一个种子总是得到同一个地址，所以导入保存的私钥可以恢复同一个 PPY 抗量子地址。</li>
         </ul>
         <h2 id="wallet-sign">交易格式与签名</h2>
-        <p>PPY 交易是类型 <code>0xbb</code> 的信封：</p>
+        <p>当前运行中的 PPY 交易是类型 <code>0xbb</code> 的信封：</p>
         <pre><code>0xbb || rlp([chainId, nonce, maxPriorityFeePerGas, maxFeePerGas, gasLimit,
              to, value, data, accessList, descriptor, extraParams, publicKey, signature])</code></pre>
         <p>待签名哈希：</p>
         <pre><code>keccak256(0x02 || rlp([chainId, nonce, tip, maxFee, gas, to, value, data,
                        accessList, descriptor, extraParams]))</code></pre>
         <ul>
-          <li>ML-DSA-87 签名使用 FIPS 204 上下文 <code>PPY</code>（字节 <code>0x50 0x50 0x59</code>），签名是确定性的。</li>
+          <li>ML-DSA-87 签名使用 FIPS 204 上下文 <code>PPY</code>，签名是确定性的。</li>
           <li>签名 4627 字节，公钥 2592 字节，公钥随交易一起提交。</li>
           <li><code>accessList</code> 必须为空，<code>extraParams</code> 必须为空。</li>
           <li>交易哈希是整个原始交易的 keccak256。</li>
@@ -250,25 +252,25 @@
       <article class="doc" id="bridge" data-doc="bridge" hidden>
         <p class="doc-crumb">技术文档 <span>/</span> 产品</p>
         <h1>跨链桥</h1>
-        <p class="doc-lead"><a href="/bridge">跨链桥</a>在 BSC 开发网和 PPY 之间按 1:1 转移资产：BSC 开发网上的 BNB 对应 PPY 上的 bBNB，BSC 开发网上的 ERC-20 对应 PPY 上的映射代币。</p>
-        <div class="doc-warn">当前源链是本服务器上的 BSC 开发网（链 ID 97）。演示币不是 BSC 主网上的真实 BNB，主网上的代币只能读取信息，不能跨到 PPY。</div>
-        <h2 id="bridge-in">BNB 跨入 PPY</h2>
+        <p class="doc-lead"><a href="/bridge">跨链桥</a>在 X Layer 开发网和 PPY 之间按 1:1 转移资产：X Layer 开发网上的 OKB 对应 PPY 上的 bOKB，X Layer 开发网上的 ERC-20 对应 PPY 上的映射代币。</p>
+        <div class="doc-warn">当前源链是本服务器上的 X Layer 开发网（链 ID 97）。演示币不是 X Layer 主网上的真实 OKB，主网上的代币只能读取信息，不能跨到 PPY。</div>
+        <h2 id="bridge-in">OKB 跨入 PPY</h2>
         <ol>
           <li>连接普通钱包，生成并保存抗量子私钥。</li>
           <li>页面向 <code>POST /ppy-bridge-api/challenge</code> 申请签名内容（<code>direction: "in"</code>），内容包含钱包地址、PPY 抗量子接收地址、金额、随机数和时间。</li>
           <li>普通钱包用 <code>personal_sign</code> 签名这段文字，不需要切换网络，也不会扣钱包里的币。</li>
-          <li>页面把签名提交到 <code>POST /ppy-bridge-api/submit</code>。服务器验证签名后，由 BSC 开发网上的锁仓账户调用 <code>BnbLock.lock(ppyRecipient)</code> 锁入对应数量的 BNB。</li>
-          <li>中继看到 <code>Locked</code> 事件后，在 PPY 上调用 bBNB 的 <code>mint</code>，把等量 bBNB 铸到 PPY 抗量子接收地址。</li>
+          <li>页面把签名提交到 <code>POST /ppy-bridge-api/submit</code>。服务器验证签名后，由 X Layer 开发网上的锁仓账户调用 <code>BnbLock.lock(ppyRecipient)</code> 锁入对应数量的 OKB。</li>
+          <li>中继看到 <code>Locked</code> 事件后，在 PPY 上调用 bOKB 的 <code>mint</code>，把等量 bOKB 铸到 PPY 抗量子接收地址。</li>
           <li>页面通过 <code>GET /ppy-bridge-api/status?id=...</code> 查询订单状态。</li>
         </ol>
-        <h2 id="bridge-out">bBNB 跨回 BSC 开发网</h2>
-        <p>在 PPY 上用抗量子私钥调用 bBNB 的 <code>burn(amount, bscRecipient)</code> 销毁 bBNB，中继看到 <code>Burned</code> 事件后在 BSC 开发网上释放 BNB。锁仓和铸造都会记录已处理的编号，防止重复释放或重复铸造。</p>
+        <h2 id="bridge-out">bOKB 跨回 X Layer 开发网</h2>
+        <p>在 PPY 上用抗量子私钥调用 bOKB 的 <code>burn(amount, bscRecipient)</code> 销毁 bOKB，中继看到 <code>Burned</code> 事件后在 X Layer 开发网上释放 OKB。锁仓和铸造都会记录已处理的编号，防止重复释放或重复铸造。</p>
         <h2 id="bridge-limits">额度</h2>
         <div class="doc-table-wrap"><table>
           <tbody>
-            <tr><th>BNB 单笔</th><td>最多 1 BNB</td></tr>
-            <tr><th>BNB 每个钱包累计</th><td>最多 5 BNB（可查询 <code>GET /ppy-bridge-api/limits?wallet=...</code>）</td></tr>
-            <tr><th>BNB 全局</th><td>最多 300 BNB</td></tr>
+            <tr><th>OKB 单笔</th><td>最多 1 OKB</td></tr>
+            <tr><th>OKB 每个钱包累计</th><td>最多 5 OKB（可查询 <code>GET /ppy-bridge-api/limits?wallet=...</code>）</td></tr>
+            <tr><th>OKB 全局</th><td>最多 300 OKB</td></tr>
             <tr><th>未完成订单</th><td>每个钱包最多 2 笔</td></tr>
             <tr><th>ERC-20 单笔</th><td>最多 10000 枚</td></tr>
             <tr><th>ERC-20 每个钱包每种代币累计</th><td>最多 50000 枚</td></tr>
@@ -278,13 +280,13 @@
         <h2 id="bridge-erc20">ERC-20 代币</h2>
         <ul>
           <li>切换到「ERC-20 代币（输入 CA）」，填入合约地址后点「读取代币信息」，页面调用 <code>GET /ppy-bridge-api/token?ca=...</code>。</li>
-          <li>合约在 BSC 开发网上：返回名称、符号、精度，<code>bridgeable: true</code>，以及已有的映射代币地址。</li>
-          <li>合约只在 BSC 主网上：返回信息，但 <code>bridgeable: false</code>，并说明当前源链是本服务器的 BSC 开发网。</li>
-          <li>跨入时服务器在 BSC 开发网上把代币锁入 <code>TokenLock</code>；如果 PPY 上还没有对应的映射代币，会先部署一个，再把映射代币铸到 PPY 抗量子接收地址。映射代币保留源代币的名称、符号和精度。</li>
+          <li>合约在 X Layer 开发网上：返回名称、符号、精度，<code>bridgeable: true</code>，以及已有的映射代币地址。</li>
+          <li>合约只在 X Layer 主网上：返回信息，但 <code>bridgeable: false</code>，并说明当前源链是本服务器的 X Layer 开发网。</li>
+          <li>跨入时服务器在 X Layer 开发网上把代币锁入 <code>TokenLock</code>；如果 PPY 上还没有对应的映射代币，会先部署一个，再把映射代币铸到 PPY 抗量子接收地址。映射代币保留源代币的名称、符号和精度。</li>
           <li><code>GET /ppy-bridge-api/mapped</code> 返回锁仓合约和已有映射关系。</li>
         </ul>
         <h2 id="bridge-gas">手续费补贴</h2>
-        <p>反向跨链需要在 PPY 上销毁 bBNB，抗量子地址要有 PPY 支付手续费。<code>POST /ppy-bridge-api/gas</code> 在签名验证后补贴：</p>
+        <p>反向跨链需要在 PPY 上销毁 bOKB，抗量子地址要有 PPY 支付手续费。<code>POST /ppy-bridge-api/gas</code> 在签名验证后补贴：</p>
         <ul>
           <li>只补贴已经通过该钱包跨入过资产的 PPY 地址。</li>
           <li>目标余额 0.01 PPY；余额已达到 0.005 PPY 时不再补贴。</li>
@@ -361,7 +363,7 @@
         <p>搜索框调用 <code>ppy_search</code>，按输入内容判断类型：</p>
         <ul>
           <li>纯数字：按区块高度查找。</li>
-          <li><code>0x</code> 加 64 位十六进制：先按交易哈希查找，找不到再按区块哈希查找。</li>
+          <li><code>0x</code> 加 96 位十六进制：先按交易哈希查找，找不到再按区块哈希查找。</li>
           <li><code>0x</code> 加 40 位十六进制：按地址打开，返回校验和格式的地址。</li>
           <li>其他内容或找不到时没有结果。</li>
         </ul>
@@ -395,7 +397,8 @@
             <tr><td><code>eth_call</code> / <code>eth_estimateGas</code> / <code>eth_getLogs</code></td><td>合约只读调用、Gas 估算、日志</td></tr>
             <tr><td><code>eth_getCode</code> / <code>eth_getStorageAt</code></td><td>合约代码与存储</td></tr>
             <tr><td><code>eth_gasPrice</code> / <code>eth_maxPriorityFeePerGas</code></td><td>Gas 价格</td></tr>
-            <tr><td><code>eth_sendRawTransaction</code></td><td>提交已签名的 <code>0xbb</code> 原始交易</td></tr>
+            <tr><td><code>eth_sendRawTransaction</code></td><td>提交已签名的 <code>0xbb</code> 原始交易（当前运行中的节点）</td></tr>
+            <tr><td><code>eth_sendTransaction</code></td><td>开发网解锁账户代发（仅限本地开发）</td></tr>
             <tr><td><code>ppy_chain</code></td><td>链名称、链 ID、签名算法、出块方式</td></tr>
             <tr><td><code>ppy_stats</code></td><td>区块高度、交易数、地址数、Gas 价格</td></tr>
             <tr><td><code>ppy_getLatestBlocks</code> / <code>ppy_getLatestTransactions</code></td><td>最新区块 / 交易</td></tr>
@@ -414,9 +417,9 @@
             <tr><td><code>GET /health</code></td><td>健康检查</td></tr>
             <tr><td><code>GET /token?ca=</code></td><td>读取代币信息及是否可跨链</td></tr>
             <tr><td><code>GET /mapped</code></td><td>ERC-20 锁仓合约与映射代币</td></tr>
-            <tr><td><code>GET /limits?wallet=</code></td><td>BNB 跨链额度与已用额度</td></tr>
+            <tr><td><code>GET /limits?wallet=</code></td><td>OKB 跨链额度与已用额度</td></tr>
             <tr><td><code>GET /status?id=</code></td><td>跨链订单状态</td></tr>
-            <tr><td><code>GET /account?ppy=</code></td><td>PPY 地址的 bBNB 与 PPY 余额</td></tr>
+            <tr><td><code>GET /account?ppy=</code></td><td>PPY 地址的 bOKB 与 PPY 余额</td></tr>
             <tr><td><code>POST /challenge</code></td><td>申请待签名内容，<code>direction</code> 可为 <code>in</code>、<code>out</code>、<code>token</code>、<code>launch</code>、<code>launch-evm</code></td></tr>
             <tr><td><code>POST /submit</code></td><td>提交签名，执行跨入</td></tr>
             <tr><td><code>POST /gas</code></td><td>跨链手续费补贴</td></tr>

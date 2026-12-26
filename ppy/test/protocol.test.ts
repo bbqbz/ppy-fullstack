@@ -70,7 +70,7 @@ test("BSC BNB locks, mints bBNB, burns, and releases", async () => {
       lock,
       bbnb,
       bscKey: bscRelayer.privateKey!,
-      ppy: ppyRelayer.wallet!,
+      ppyKey: ppyRelayer.privateKey!,
     })
     assert.equal(first.minted, 1)
     const balance = await read(ppy, bbnb, compiled.Bbnb.abi, "balanceOf", [ppyAlice.address])
@@ -81,7 +81,7 @@ test("BSC BNB locks, mints bBNB, burns, and releases", async () => {
       lock,
       bbnb,
       bscKey: bscRelayer.privateKey!,
-      ppy: ppyRelayer.wallet!,
+      ppyKey: ppyRelayer.privateKey!,
     })
     assert.equal(again.minted, 0)
     const bscBefore = await bsc.balanceOf(bscAlice.address)
@@ -92,7 +92,7 @@ test("BSC BNB locks, mints bBNB, burns, and releases", async () => {
       lock,
       bbnb,
       bscKey: bscRelayer.privateKey!,
-      ppy: ppyRelayer.wallet!,
+      ppyKey: ppyRelayer.privateKey!,
     })
     assert.equal(released.released, 1)
     const left = await read(ppy, bbnb, compiled.Bbnb.abi, "balanceOf", [ppyAlice.address])

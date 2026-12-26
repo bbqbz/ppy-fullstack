@@ -1,6 +1,15 @@
 # 盘盘羊 / PPY 全量代码包
 
-盘盘羊官网（首页、小游戏、领空投、短视频、GitBook 风格技术文档）和 PPY 抗量子 EVM 公链（区块浏览器、跨链桥、迷因发射台）的全部前端、后端源码、线上构建产物和部署配置。按 2026-12-21 线上 https://ppy.pw/ 实际运行的文件整理。
+盘盘羊官网（首页、小游戏、领空投、短视频、GitBook 风格技术文档）和 PPY 抗量子 EVM 公链（区块浏览器、跨链桥、迷因发射台）的全部前端、后端源码、线上构建产物和部署配置。按 2026-12-26 线上 https://ppy.pw/ 实际运行的文件和当前源码整理。
+
+## 2026-12-26 本轮改动
+
+- **运行状态：** 线上运行中的 PPY 节点仍使用 **ML-DSA-87** 账户交易签名（类型 `0xbb`），本轮没有重启节点。线上 `ppy_chain` 返回 `signature: ML-DSA-87`。
+- **已准备、尚未启用：** 仓库中加入了按 X Layer 逻辑准备的 ML-DSA-65 / SLH-DSA-SHA2-128s 原生预编译（`ppy/chain/src/precompiles.ts`）和智能账户合约（`ppy/contracts/src/PqAccount.sol`）。仓库里的链节点源码（`ppy/chain/src/chain.ts`、`rpc.ts`）已按这套预备方案接线；它保存在磁盘上，**没有在运行中的节点启用**。
+- **对外前端：** 区块浏览器、跨链桥、发射台已恢复为与当前节点匹配的 **ML-DSA-87** 签名。生产构建的静态资源路径为 `/ppy-assets/`。
+- **展示名称：** 用户可见的 BNB 改为 OKB，bBNB 改为 bOKB，币安 / Binance 改为 OKX，BSC / 币安智能链的展示名改为 X Layer。连接钱包去掉了币安选项，保留 OKX 和 MetaMask。内部标识、合约名（`BnbLock`、`Bbnb`）和 RPC 路径（`/bsc-rpc`）未改。
+- **文档与文案：** `official-site/docs/index.html`、`official-site/intro/index.html` 已更新为线上当前版本，写明预编译方案已准备、尚未启用。
+- `ppy/deployments/` 与 `ppy/apps/web/public/deployments.json` 按原有规则不入库；线上前端的 deployments.json 保存在 `ppy/web-dist-production/deployments.json`。
 
 ## 目录结构
 
@@ -15,8 +24,8 @@
       battle-server.js        早期 Node 版本，线上未使用
       nginx-battle.conf.snippet
     ppy/                      PPY 公链及相关产品源码
-      chain/                  链节点：ML-DSA-87 抗量子模式（PPY，链 ID 323820）和 secp256k1 模式（BSC 开发网，链 ID 97）
-      contracts/src/          合约：Launchpad（CREATE2 / 尾号 7777 版本）、Bridge、TokenBridge、ERC20、Store
+      chain/                  链节点源码：含按 X Layer 逻辑准备的 ML-DSA-65 / SLH-DSA 预编译（尚未在运行中的节点启用）；secp256k1 模式为 X Layer 开发网一侧（链 ID 97）。线上运行中的 PPY 节点仍是 ML-DSA-87
+      contracts/src/          合约：Launchpad（CREATE2 / 尾号 7777 版本）、Bridge、TokenBridge、ERC20、Store、PqAccount（已准备的智能账户及工厂，尚未启用）
       contracts/compile.ts    合约编译
       apps/web/               区块浏览器 /explorer、跨链桥 /bridge、发射台 /launch 的前端源码（React + Vite）
       bridge-api/             跨链桥辅助服务（本机 8791，经 nginx 的 /ppy-bridge-api/ 暴露），以及 ERC20 跨链部署脚本和记录
@@ -24,7 +33,6 @@
       scripts/                本地一键启动、部署、发交易脚本
       test/                   测试
       tools/vanity777/        CREATE2 发射台工厂和实现合约的部署脚本、7777 靓号 salt 相关工具（运行时数据未包含）
-      deployments/            production-web.json：线上前端 deployments.json；server-local.json：服务器 /opt/ppy/deployments/local.json
       web-dist-production/    线上 /var/www/ppy-app 当前对外提供的前端构建（只含 index.html 实际引用的文件）
       .env.example            环境变量示例
     deploy/
@@ -59,13 +67,13 @@
 
     cd ppy
     npm install
-    cp .env.example .env      # 填写 BSC 开发网账户私钥
+    cp .env.example .env      # 填写 X Layer 开发网账户私钥
     set -a; . ./.env; set +a
     npm run up                # 启动两条开发网、部署合约、启动中继和前端
 
-启动后前端在 http://127.0.0.1:5173 ，PPY RPC 在 http://127.0.0.1:8545 ，BSC 开发网 RPC 在 http://127.0.0.1:8546 。
+启动后前端在 http://127.0.0.1:5173 ，PPY RPC 在 http://127.0.0.1:8545 ，X Layer 开发网 RPC 在 http://127.0.0.1:8546 。
 
-BSC 开发网的三个开发账户私钥不写在代码里，通过环境变量提供：PPY_BSC_DEV_DEPLOYER_KEY、PPY_BSC_DEV_ALICE_KEY、PPY_BSC_DEV_RELAYER_KEY。
+X Layer 开发网的三个开发账户私钥不写在代码里，通过环境变量提供：PPY_BSC_DEV_DEPLOYER_KEY、PPY_BSC_DEV_ALICE_KEY、PPY_BSC_DEV_RELAYER_KEY。
 
 生产构建：
 
@@ -73,7 +81,7 @@ BSC 开发网的三个开发账户私钥不写在代码里，通过环境变量�
     npx vite build --config apps/web/vite.config.ts --base /ppy-assets/
     # 产物在 apps/web/dist，部署到服务器 /var/www/ppy-app/
 
-注意：apps/web/public/deployments.json 和线上 deployments.json 使用同源 RPC /ppy-rpc、/bsc-rpc。不要把 deployments/server-local.json（127.0.0.1 地址）覆盖到线上前端。
+注意：apps/web/public/deployments.json 和线上 deployments.json 使用同源 RPC /ppy-rpc、/bsc-rpc。不要把服务器本地 deployments/local.json（127.0.0.1 地址）覆盖到线上前端。
 
 跨链桥辅助服务：
 

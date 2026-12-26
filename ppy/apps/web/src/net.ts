@@ -42,7 +42,6 @@ export async function rpcBatch(url: string, calls: Array<{ method: string; param
     })
     const body = await response.json()
     if (!Array.isArray(body)) {
-      // Node without batch support: fall back to a few parallel single calls.
       const single = await Promise.all(chunk.map((call) => rpc(url, call.method, call.params ?? [])))
       out.push(...single)
       continue

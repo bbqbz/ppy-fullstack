@@ -346,13 +346,13 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
         setStep(3)
         setLinks({ ppy: pq.address, lockTx: order.lockTx, mintTx: done.mintTx })
         const received = after > before ? after - before : value
-        setMessage(zh ? `已到账 ${ether(received)} bBNB，当前余额 ${ether(after)} bBNB` : `Received ${ether(received)} bBNB, balance ${ether(after)} bBNB`)
+        setMessage(zh ? `已到账 ${ether(received)} bOKB，当前余额 ${ether(after)} bOKB` : `Received ${ether(received)} bOKB, balance ${ether(after)} bOKB`)
         await loadLimits()
       } else {
-        if (pqBalances.bbnb < value) throw new Error(zh ? "抗量子地址上的 bBNB 不足" : "Not enough bBNB on the post-quantum address")
-        // Make sure the browser ML-DSA account has a little PPY for the burn fee.
+        if (pqBalances.bbnb < value) throw new Error(zh ? "抗量子地址上的 bOKB 不足" : "Not enough bOKB on the post-quantum address")
+        // Make sure the PQ smart account has a little PPY for the burn fee.
         if (pqBalances.ppy < ethers.parseEther("0.003")) {
-          setWalletNote(zh ? "正在为抗量子地址领取 PPY 手续费，请在钱包中签名" : "Claiming PPY gas for the post-quantum address, sign in your wallet")
+          setWalletNote(zh ? "正在为抗量子地址领取 PPY 手续费，请在钱包中签名" : "Claiming PPY for the post-quantum address, sign in your wallet")
           const signed = await signedChallenge("out", amount)
           await api("/gas", signed)
           setWalletNote("")
@@ -370,8 +370,8 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
         }, 3).catch(() => undefined)
         setStep(3)
         setMessage(zh
-          ? `已在 PPY 上销毁 ${amount} bBNB，${amount} BNB（BSC 开发网演示币）已释放到 BSC 开发网地址 ${shortAddr(injected)}`
-          : `Burned ${amount} bBNB on PPY; ${amount} demo BNB released to ${shortAddr(injected)} on the BSC devnet`)
+          ? `已在 PPY 上销毁 ${amount} bOKB，${amount} OKB（X Layer 开发网演示币）已释放到 X Layer 开发网地址 ${shortAddr(injected)}`
+          : `Burned ${amount} bOKB on PPY; ${amount} demo OKB released to ${shortAddr(injected)} on the X Layer devnet`)
       }
       await loadPq()
     } catch (reason) {
@@ -420,7 +420,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
           return BigInt(raw) > before ? BigInt(raw) : null
         })
         setStep(3)
-        setMessage(zh ? `已到账 ${ether(next)} bBNB` : `Received ${ether(next)} bBNB`)
+        setMessage(zh ? `已到账 ${ether(next)} bOKB` : `Received ${ether(next)} bOKB`)
       } else {
         const before = balances.bnb
         const data = new ethers.Interface(bbnbAbi).encodeFunctionData("burn", [value, wallet.bscAddress])
@@ -431,7 +431,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
           return raw > before ? raw : null
         })
         setStep(3)
-        setMessage(zh ? `已到账 ${ether(next - before)} BNB` : `Received ${ether(next - before)} BNB`)
+        setMessage(zh ? `已到账 ${ether(next - before)} OKB` : `Received ${ether(next - before)} OKB`)
       }
       await loadBalances()
     } catch (reason) {
@@ -442,10 +442,10 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
     }
   }
 
-  const sendSymbol = fromBsc ? "BNB" : "bBNB"
-  const recvSymbol = fromBsc ? "bBNB" : "BNB"
-  const sendChain = fromBsc ? "BSC" : "PPY"
-  const recvChain = fromBsc ? "PPY" : "BSC"
+  const sendSymbol = fromBsc ? "OKB" : "bOKB"
+  const recvSymbol = fromBsc ? "bOKB" : "OKB"
+  const sendChain = fromBsc ? "X Layer" : "PPY"
+  const recvChain = fromBsc ? "PPY" : "X Layer"
   const pqShown = injected && pq
 
   return (
@@ -465,17 +465,17 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
       <div className="br-page">
       <div className="br-hero">
         <h1>{zh ? "跨链兑换" : "Cross-chain swap"}</h1>
-        <p className="muted">{zh ? "把 BSC 上的 BNB 换成 PPY 上的 bBNB，或反向兑回。比例 1:1。" : "Move BNB from BSC to bBNB on PPY, or back. Rate 1:1."}</p>
+        <p className="muted">{zh ? "把 X Layer 上的 OKB 换成 PPY 上的 bOKB，或反向兑回。比例 1:1。" : "Move OKB from X Layer to bOKB on PPY, or back. Rate 1:1."}</p>
       </div>
       <div className="swap">
         <div className="swap-tabs"><span className="on">{zh ? "兑换" : "Swap"}</span></div>
         <div className="br-asset-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={!erc20} className={!erc20 ? "on" : ""} onClick={() => { setAsset("bnb"); setMessage(""); setError(""); setLinks({}); setStep(0) }}>BNB</button>
+          <button type="button" role="tab" aria-selected={!erc20} className={!erc20 ? "on" : ""} onClick={() => { setAsset("bnb"); setMessage(""); setError(""); setLinks({}); setStep(0) }}>OKB</button>
           <button type="button" role="tab" aria-selected={erc20} className={erc20 ? "on" : ""} onClick={() => { setAsset("erc20"); setFlip(false); setMessage(""); setError(""); setLinks({}); setStep(0) }}>{zh ? "ERC-20 代币（输入 CA）" : "ERC-20 (enter CA)"}</button>
         </div>
         {erc20 && (
           <div className="br-ca">
-            <div className="br-pq-title">{zh ? "代币合约地址（CA），源链：BSC 开发网" : "Token contract (CA)"}</div>
+            <div className="br-pq-title">{zh ? "代币合约地址（CA），源链：X Layer 开发网" : "Token contract (CA)"}</div>
             <div className="br-ca-row">
               <input className="br-ca-input" data-testid="ca-input" value={ca} onChange={(event) => { setCa(event.target.value); setTokenInfo(null); setTokenError(""); setMappedBal(null) }} placeholder="0x…" spellCheck={false} autoComplete="off" />
               <button type="button" className="br-pq-btn" data-testid="ca-lookup" disabled={tokenLoading} onClick={() => lookupToken(ca)}>{tokenLoading ? "…" : (zh ? "读取代币信息" : "Look up")}</button>
@@ -486,7 +486,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
                 <div><span>{zh ? "名称" : "Name"}</span><b>{tokenInfo.name}</b></div>
                 <div><span>{zh ? "符号" : "Symbol"}</span><b>{tokenInfo.symbol}</b></div>
                 <div><span>{zh ? "精度" : "Decimals"}</span><b>{tokenInfo.decimals}</b></div>
-                <div><span>{zh ? "所在链" : "Chain"}</span><b>{tokenInfo.source === "bsc-devnet" ? (zh ? "BSC 开发网" : "BSC devnet") : (zh ? "币安智能链主网（只读）" : "BSC mainnet (read only)")}</b></div>
+                <div><span>{zh ? "所在链" : "Chain"}</span><b>{tokenInfo.source === "bsc-devnet" ? (zh ? "X Layer 开发网" : "X Layer devnet") : (zh ? "X Layer 主网（只读）" : "X Layer mainnet (read only)")}</b></div>
                 {tokenInfo.bridgeable
                   ? <div className="br-pq-state ok">{zh ? "可以跨到 PPY 抗量子地址" : "Bridgeable"}{tokenInfo.mapped ? (zh ? "，PPY 映射代币 " + (tokenInfo.mappedSymbol || "") + "：" : ", mapped: ") : ""}{tokenInfo.mapped && <a href={"/explorer/address/" + tokenInfo.mapped} target="_blank" rel="noreferrer">{tokenInfo.mapped}</a>}</div>
                   : <div className="br-pq-state warn">{tokenInfo.note}</div>}
@@ -497,7 +497,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
           </div>
         )}
         <div className="box">
-          <div className="top"><span>{zh ? "你发送" : "You send"}</span><span>{pqShown ? (fromBsc ? "" : `${ether(pqBalances.bbnb)} bBNB`) : wallet ? `${ether(fromBsc ? balances.bnb : balances.bbnb)} ${sendSymbol}` : ""}</span></div>
+          <div className="top"><span>{zh ? "你发送" : "You send"}</span><span>{pqShown ? (fromBsc ? "" : `${ether(pqBalances.bbnb)} bOKB`) : wallet ? `${ether(fromBsc ? balances.bnb : balances.bbnb)} ${sendSymbol}` : ""}</span></div>
           <div className="amount">
             <input value={amount} onChange={(event) => setAmount(event.target.value)} />
             <div className="token-pill">{erc20 ? (tokenInfo && tokenInfo.found ? tokenInfo.symbol : "ERC-20") : sendSymbol}<div className="muted">{sendChain}</div></div>
@@ -505,7 +505,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
         </div>
         {!erc20 && <div className="flip"><button type="button" onClick={() => { setFlip(!flip); setStep(0); setMessage(""); setError(""); setLinks({}) }}>↕</button></div>}
         <div className="box">
-          <div className="top"><span>{zh ? "你收到" : "You receive"}</span><span>{pqShown && fromBsc ? `${ether(pqBalances.bbnb)} bBNB` : recvChain}</span></div>
+          <div className="top"><span>{zh ? "你收到" : "You receive"}</span><span>{pqShown && fromBsc ? `${ether(pqBalances.bbnb)} bOKB` : recvChain}</span></div>
           <div className="amount">
             <input readOnly value={amount || "0"} />
             <div className="token-pill">{erc20 ? (tokenInfo && tokenInfo.found ? "b" + tokenInfo.symbol : "映射代币") : recvSymbol}<div className="muted">{recvChain}</div></div>
@@ -517,7 +517,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
           <div className="br-pq">
             <div className="br-pq-title">{zh ? "你的 PPY 抗量子接收地址" : "Your PPY post-quantum receiving address"}</div>
             <a className="br-pq-addr" href={`/explorer/address/${pq.address}`} target="_blank" rel="noreferrer">{pq.address}</a>
-            <div className="muted">{zh ? `余额 ${ether(pqBalances.bbnb)} bBNB · ${ether(pqBalances.ppy)} PPY` : `Balance ${ether(pqBalances.bbnb)} bBNB · ${ether(pqBalances.ppy)} PPY`}{limits ? (zh ? ` · 本钱包剩余可跨入 ${limits.remaining} BNB` : ` · remaining ${limits.remaining} BNB`) : ""}</div>
+            <div className="muted">{zh ? `余额 ${ether(pqBalances.bbnb)} bOKB · ${ether(pqBalances.ppy)} PPY` : `Balance ${ether(pqBalances.bbnb)} bOKB · ${ether(pqBalances.ppy)} PPY`}{limits ? (zh ? ` · 本钱包剩余可跨入 ${limits.remaining} OKB` : ` · remaining ${limits.remaining} OKB`) : ""}</div>
             <div className="muted">{zh ? "此地址的抗量子私钥只保存在本浏览器。跨链时钱包只需签名一条消息，不需要切换网络，也不会扣你钱包里的币。" : "The post-quantum key stays in this browser. Bridging only asks your wallet to sign a message."}</div>
             <div className={pqSaved ? "br-pq-state ok" : "br-pq-state warn"}>{pqSaved
               ? (zh ? "✓ 已确认保存抗量子私钥" : "Saved")
@@ -559,7 +559,7 @@ export function Bridge(props: { lang: Lang; deployment: Deployment; wallet: Wall
         )}
         {walletNote && <div className="okmsg">{walletNote}</div>}
         {error && <div className="error">{error}</div>}
-        <p className="muted br-demo">{zh ? "说明：源链是本服务器上的 BSC 开发网演示币，不是币安智能链主网上的真实 BNB。单笔最多 1 BNB，每个钱包累计最多 5 BNB。" : "Note: the source chain is the BSC devnet demo coin on this server, not real BNB on BSC mainnet."}</p>
+        <p className="muted br-demo">{zh ? "说明：源链是本服务器上的 X Layer 开发网演示币，不是 X Layer 主网上的真实 OKB。单笔最多 1 OKB，每个钱包累计最多 5 OKB。" : "Note: the source chain is this server's X Layer devnet demo funds, not real OKB on X Layer mainnet. Max 1 OKB per tx, 5 OKB per wallet."}</p>
       </div>
       </div>
       {saveOpen && pqShown && (

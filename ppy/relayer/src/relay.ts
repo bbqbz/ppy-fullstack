@@ -1,7 +1,8 @@
 import { ethers } from "ethers"
 import { artifacts } from "../../contracts/compile.ts"
 import { DEFAULT_MAX_FEE, DEFAULT_TIP } from "../../chain/src/constants.ts"
-import { MldsaWallet } from "../../chain/src/keys.ts"
+import { signSecpTx } from "../../chain/src/keys.ts"
+import { hexToBytes } from "../../chain/src/bytes.ts"
 
 export type RelayConfig = {
   bscRpc: string
@@ -9,7 +10,7 @@ export type RelayConfig = {
   lock: string
   bbnb: string
   bscKey: string
-  ppy: MldsaWallet
+  ppyKey: string
   seen?: Set<string>
 }
 
@@ -35,7 +36,7 @@ export async function relayOnce(cfg: RelayConfig): Promise<{ minted: number; rel
       seen.add(id)
       continue
     }
-    const hash = await sendPpy(ppy, cfg.ppy, cfg.bbnb, bbnb.encodeFunctionData("mint", [
+    const hash = await sendPpy(ppy, cfg.ppyKey, cfg.bbnb, bbnb.encodeFunctionData("mint", [
       parsed.args.ppyRecipient,
       parsed.args.amount,
       parsed.args.lockId,
@@ -69,10 +70,11 @@ export async function relayOnce(cfg: RelayConfig): Promise<{ minted: number; rel
   return { minted, released }
 }
 
-async function sendPpy(provider: ethers.JsonRpcProvider, wallet: MldsaWallet, to: string, data: string): Promise<string> {
+async function sendPpy(provider: ethers.JsonRpcProvider, privateKey: string, to: string, data: string): Promise<string> {
+  const wallet = new ethers.Wallet(privateKey)
   const nonce = await provider.getTransactionCount(wallet.address)
   const gas = await provider.estimateGas({ from: wallet.address, to, data })
-  const raw = wallet.signTx({
+  const raw = await signSecpTx(privateKey, {
     chainId: (await provider.getNetwork()).chainId,
     nonce: BigInt(nonce),
     maxPriorityFeePerGas: DEFAULT_TIP,
@@ -80,7 +82,7 @@ async function sendPpy(provider: ethers.JsonRpcProvider, wallet: MldsaWallet, to
     gasLimit: gas + 50_000n,
     to,
     value: 0n,
-    data: ethers.getBytes(data),
+    data: hexToBytes(data),
   })
   return provider.send("eth_sendRawTransaction", [raw])
 }

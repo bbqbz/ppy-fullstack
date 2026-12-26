@@ -11,7 +11,7 @@ export async function dispatchRpc(chain: Chain, method: string, params: unknown[
   switch (method) {
     case "web3_clientVersion":
       return chain.mode === "mldsa"
-        ? "ppy-devnet/0.1.0/ml-dsa-87"
+        ? "ppy-devnet/0.2.0/secp256k1+pq-precompiles"
         : "bsc-devnet/0.1.0/secp256k1"
     case "net_version":
       return String(chain.chainId)
@@ -64,9 +64,11 @@ export async function dispatchRpc(chain: Chain, method: string, params: unknown[
         chainId: chain.chainId,
         symbol: chain.symbol,
         mode: chain.mode,
-        signature: chain.mode === "mldsa" ? "ML-DSA-87" : "secp256k1",
+        signature: chain.mode === "mldsa" ? "secp256k1 (txs) + ML-DSA-65/SLH-DSA-SHA2-128s precompiles" : "secp256k1",
         consensus: "single-node dev seal",
-        cryptography: chain.mode === "mldsa" ? "ML-DSA-87 (FIPS 204), 20-byte account address" : "secp256k1",
+        cryptography: chain.mode === "mldsa"
+          ? "X Layer-style native PQ verifiers: ML-DSA-65 @0x...0100, SLH-DSA-SHA2-128s @0x...0101; smart-account auth"
+          : "secp256k1",
       }
     case "ppy_devAccounts":
       return {
@@ -102,6 +104,37 @@ export async function dispatchRpc(chain: Chain, method: string, params: unknown[
     case "ppy_setClock":
       chain.setClock(params[0] == null || params[0] === "" ? null : Number(params[0]))
       return true
+    case "ppy_deployPqAccount": {
+      const relayer = chain.devs.find((dev) => dev.name === "relayer")
+      if (!relayer?.privateKey) throw rpcError(-32000, "relayer unavailable")
+      const spec = (params[0] ?? {}) as { factory?: string; scheme?: number; publicKey?: string; salt?: string }
+      const factory = chain.checksum(String(spec.factory || ""))
+      const scheme = Number(spec.scheme ?? 1)
+      const publicKey = String(spec.publicKey || "")
+      const salt = String(spec.salt || "")
+      if (!/^0x[0-9a-fA-F]+$/.test(publicKey) || !/^0x[0-9a-fA-F]{64}$/.test(salt)) throw rpcError(-32602, "bad pq account args")
+      if (scheme !== 1 && scheme !== 2) throw rpcError(-32602, "bad scheme")
+      const data = new ethers.Interface([
+        "function createAccount(uint8 scheme, bytes publicKey, bytes32 salt) returns (address)",
+      ]).encodeFunctionData("createAccount", [scheme, publicKey, salt])
+      return chain.sendFrom(relayer.address, { to: factory, data })
+    }
+    case "ppy_submitPqUserOp": {
+      const relayer = chain.devs.find((dev) => dev.name === "relayer")
+      if (!relayer?.privateKey) throw rpcError(-32000, "relayer unavailable")
+      const spec = (params[0] ?? {}) as { account?: string; to?: string; value?: string; data?: string; signature?: string }
+      const account = chain.checksum(String(spec.account || ""))
+      const to = chain.checksum(String(spec.to || "0x0000000000000000000000000000000000000000"))
+      const value = BigInt(String(spec.value ?? "0"))
+      const data = String(spec.data || "0x")
+      const signature = String(spec.signature || "")
+      if (!/^0x[0-9a-fA-F]*$/.test(data) || !/^0x[0-9a-fA-F]+$/.test(signature)) throw rpcError(-32602, "bad userOp")
+      // Only forward an account.execute call — never arbitrary relayer calldata.
+      const execData = new ethers.Interface([
+        "function execute(address to, uint256 value, bytes data, bytes signature)",
+      ]).encodeFunctionData("execute", [to, value, data, signature])
+      return chain.sendFrom(relayer.address, { to: account, data: execData })
+    }
     case "ppy_creditNative": {
       const expected = process.env.PPY_CREDIT_SECRET || ""
       if (!expected || expected.length < 24) throw rpcError(-32000, "credit disabled")

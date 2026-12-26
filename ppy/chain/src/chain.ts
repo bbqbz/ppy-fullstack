@@ -5,7 +5,6 @@ import { ethers } from "ethers"
 import { keccak_256 } from "@noble/hashes/sha3"
 import { utf8ToBytes } from "@noble/hashes/utils"
 import { bytesToHex, hexQty, hexToBytes, pad32 } from "./bytes.ts"
-import { decodeMldsaTx, mldsaSigningHash } from "./codec.ts"
 import {
   BASE_FEE,
   BLOCK_GAS_LIMIT,
@@ -16,13 +15,12 @@ import {
 } from "./constants.ts"
 import {
   BSC_DEV_KEYS,
-  MldsaWallet,
-  addressFromPublicKey,
+  PPY_DEV_KEYS,
   parseSecpRaw,
   secpAddress,
   signSecpTx,
-  verifyMldsa,
 } from "./keys.ts"
+import { ppyCustomPrecompiles } from "./precompiles.ts"
 import { rlpEncode, type RlpItem } from "./rlp.ts"
 import { dispatchRpc } from "./rpc.ts"
 
@@ -33,7 +31,6 @@ export type DevAccount = {
   address: string
   seedHex?: string
   privateKey?: string
-  wallet?: MldsaWallet
 }
 
 export type StoredTx = {
@@ -134,20 +131,13 @@ export class Chain {
       this.symbol = "PPY"
       const names = ["deployer", "alice", "bob", "relayer"]
       this.devs = names.map((name) => {
-        const wallet = MldsaWallet.dev(name)
-        return {
-          name,
-          address: wallet.address,
-          seedHex: bytesToHex(wallet.seed),
-          wallet,
-        }
+        const privateKey = PPY_DEV_KEYS[name]
+        if (!privateKey) throw new Error("missing PPY_DEV_KEYS." + name)
+        return { name, address: secpAddress(privateKey), privateKey }
       })
     } else {
       this.name = "BSC Devnet"
       this.symbol = "BNB"
-      for (const [name, envName] of [["deployer", "PPY_BSC_DEV_DEPLOYER_KEY"], ["alice", "PPY_BSC_DEV_ALICE_KEY"], ["relayer", "PPY_BSC_DEV_RELAYER_KEY"]]) {
-        if (!BSC_DEV_KEYS[name]) throw new Error(`BSC 开发网账户 ${name} 的私钥未设置，请设置环境变量 ${envName}`)
-      }
       this.devs = Object.entries(BSC_DEV_KEYS).map(([name, privateKey]) => ({
         name,
         address: secpAddress(privateKey),
@@ -160,7 +150,10 @@ export class Chain {
   static async create(opts: { mode: ChainMode; chainId: number; blockMs?: number; genesisTime?: number }): Promise<Chain> {
     const chain = new Chain({ mode: opts.mode, chainId: opts.chainId, blockMs: opts.blockMs ?? 0, genesisTime: opts.genesisTime })
     const common = Common.custom({ chainId: opts.chainId }, { hardfork: Hardfork.Shanghai })
-    chain.vm = await VM.create({ common })
+    chain.vm = await VM.create({
+      common,
+      evmOpts: opts.mode === "mldsa" ? { customPrecompiles: ppyCustomPrecompiles() } : {},
+    })
     for (const dev of chain.devs) {
       await chain.vm.stateManager.putAccount(chain.ea(dev.address), new Account(0n, PREFUND))
     }
@@ -360,7 +353,7 @@ export class Chain {
   }
 
   async applyRawNow(raw: string): Promise<string> {
-    const input = this.mode === "mldsa" ? this.parseMldsa(raw) : this.parseSecp(raw)
+    const input = this.parseSecp(raw)
     if (this.txs.has(input.hash)) throw new Error("known transaction")
     const nonce = await this.nonceOf(input.from)
     if (nonce !== input.nonce) throw new Error(`nonce mismatch: have ${nonce} want ${input.nonce}`)
@@ -419,29 +412,6 @@ export class Chain {
     }
   }
 
-  private parseMldsa(raw: string): ApplyInput {
-    const decoded = decodeMldsaTx(hexToBytes(raw))
-    if (decoded.chainId !== BigInt(this.chainId)) {
-      throw new Error(`chain id: have ${decoded.chainId} want ${this.chainId}`)
-    }
-    const hash = mldsaSigningHash(decoded)
-    if (!verifyMldsa(hash, decoded.signature, decoded.publicKey)) throw new Error("invalid ML-DSA-87 signature")
-    const from = addressFromPublicKey(decoded.publicKey)
-    return {
-      from,
-      nonce: decoded.nonce,
-      maxPriorityFeePerGas: decoded.maxPriorityFeePerGas,
-      maxFeePerGas: decoded.maxFeePerGas,
-      gasLimit: decoded.gasLimit,
-      to: decoded.to ? this.checksum(decoded.to) : null,
-      value: decoded.value,
-      data: decoded.data,
-      hash: decoded.hash,
-      raw,
-      type: 0x7a,
-    }
-  }
-
   private parseSecp(raw: string): ApplyInput {
     const tx = parseSecpRaw(raw, BigInt(this.chainId))
     return {
@@ -477,7 +447,7 @@ export class Chain {
       value,
       data,
     }
-    const raw = dev.wallet ? dev.wallet.signTx(txFields) : await signSecpTx(dev.privateKey!, txFields)
+    const raw = await signSecpTx(dev.privateKey!, txFields)
     return this.applyRawNow(raw)
   }
 
